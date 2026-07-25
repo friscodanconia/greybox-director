@@ -1,6 +1,6 @@
 ---
 name: greybox-director
-description: Direct AI video with Blender greybox blockouts instead of prompt text — choreograph timing, spatial blocking, crowd reactions, and camera language in a scripted 3D scene, then transfer the motion to a video model (Seedance 2.0 reference-to-video). Use when a video shot needs PRECISE choreography (action scenes, chases, near-misses, camera moves, timed beats, reacting crowds), when prompt-only generations keep ignoring timing/spatial direction, or when the user mentions blockout, greybox, previz, motion reference, or "Blender + video model".
+description: Direct AI video with Blender greybox blockouts instead of prompt text — choreograph timing, spatial blocking, crowd reactions, and camera language in a scripted 3D scene, then transfer the motion to a video model (Seedance 2.0 reference-to-video). Use when a video shot needs PRECISE choreography (action scenes, chases, near-misses, camera moves, timed beats, reacting crowds), when prompt-only generations keep ignoring timing/spatial direction, when the user gives a scene description or a reference-video URL to turn into a choreographed shot, or when the user mentions blockout, greybox, previz, motion reference, "Blender + video model", or the Reid Hannaford workflow.
 ---
 
 # Greybox Director
@@ -11,6 +11,20 @@ reference-to-video. The model keeps your choreography and invents reality on top
 
 **Read `references/playbook.md` for the full playbook** (craft rules, model matrix, costs).
 Working example scripts are in `scripts/` (a 14s car-chase blockout, generation, QA, audio).
+
+## Entry modes (scene in -> finished video out)
+
+- **Scene mode** (a scene described in words): compile the brief into a SCENE spec FIRST —
+  read `references/scene-spec.md` and follow its compile checklist. Get the spec approved,
+  then write the Blender script on top of `scripts/blockout_lib.py` (scene_setup, box, Path,
+  Ratchet, blend_rigs, shake, check_support, render — do not re-derive these).
+- **Reference mode** (a public video URL or local file): run
+  `scripts/analyze_reference.py <url> <outdir>` to extract a beat sheet
+  (beats/camera/impact_moments JSON via Gemini video analysis), map it into the SCENE spec
+  per scene-spec.md, disclose what is reconstruction vs. tracking, then proceed as scene mode.
+- Both modes then follow the pipeline below (restyle frame 0 -> Seedance R2V -> QA -> master).
+- `check_support()` is a HARD gate: never render a blockout whose subject stands on air
+  outside declared airborne windows.
 
 ## Requirements
 
@@ -59,6 +73,17 @@ shot spec -> scripted Blender blockout -> greybox clip + frame0
 5. One continuous shot per reference clip; strong silhouettes; one readable idea per beat.
 6. Camera grammar that transfers: trailing follow + baked handheld shake, swoops, lateral
    offset for 3/4 views, ~26mm. Flat rear-follow reads cheap.
+7. **Support check:** the model copies reference DEFECTS as faithfully as intent — a hero
+   animated 2m past a roof edge air-walked in the final (Falcon Dive, 2026-07-25). Gate every
+   blockout with `check_support()` before rendering; declare airborne windows explicitly.
+8. **Skyline below the course:** for rooftop shots, flanking buildings must sit BELOW the
+   course roofline or roofs read as streets and the hero reads as floating (cost 4 iterations).
+9. **QA the spectacle, not just the checklist:** a shot can hit every keyframed beat on time
+   and still land flat. If the brief promises thrill, the spec needs at least one
+   comfort-violating beat (near-miss AT the lens, whip, real speed change), and the QA judge
+   must be asked affect questions ("is this thrilling to a phone viewer?"), not only beat
+   presence. Fast-tier Seedance renders humans CG-ish — set that expectation before showing
+   a prototype.
 
 ## Prompt pattern
 
