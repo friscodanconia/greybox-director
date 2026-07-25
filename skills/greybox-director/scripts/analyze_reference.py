@@ -59,7 +59,7 @@ Watch the ENTIRE clip. Emit JSON only:
  "subjects": [{"role": "hero|vehicle|crowd|prop", "description": "...", "suggested_box_color": "red|orange|blue|white|cyan"}],
  "beats": [{"t_start": s, "t_end": s, "action": "ONE readable action", "spatial": "where relative to structures, with rough distances", "is_airborne": true/false}],
  "reactions": [{"who": "...", "trigger_t": s, "what": "dash/scatter/recoil — displacement, not adjectives"}],
- "camera": [{"t_start": s, "t_end": s, "grammar": "trailing follow|side track|lead|orbit|dive|whip|static", "height_and_distance": "...", "notes": "shake? speed? proximity to subject?"}],
+ "camera": [{"t_start": s, "t_end": s, "grammar": "push-in|pull-back|pan|tilt|track|arc-orbit|crane|zoom|dolly-zoom|whip-pan|handheld|static|trailing follow|lead|side track|dive", "angle": "eye|low|high|dutch|birds-eye|worms-eye", "height_and_distance": "...", "notes": "shake? speed? proximity to subject?"}],
  "impact_moments": [{"t": s, "why_it_thrills": "the comfort-violating element: near-miss at lens, speed change, whip, scale reveal"}],
  "sound": "one line describing the soundscape"
 }

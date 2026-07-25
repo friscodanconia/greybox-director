@@ -124,6 +124,90 @@ class Ratchet:
         return smooth((t - self.state[i]) / dur)
 
 
+# ---------------------------------------------------------------------------
+# Camera-move vocabulary (the 12 standard moves, as parametric rig factories).
+# Each factory returns pos_fn(t) -> (x, y, z); aim factories return aim_fn(t).
+# Pan/tilt/whip are AIM moves (fixed position, moving aim). Zoom/dolly-zoom are
+# LENS moves — animate cam.data.lens with key_lens(). Dutch/low/high angles are
+# placement choices, not motion. Transfer notes: trailing follow, swoops, side
+# tracks and orbits are PROVEN to transfer to Seedance R2V; flat rear-follow
+# reads cheap; lens-driven moves (zoom, vertigo) are UNTESTED in motion
+# reference — prototype one cheap take before committing a shot to them.
+# ---------------------------------------------------------------------------
+
+def key_lens(cam, frame, mm):
+    cam.data.lens = mm
+    cam.data.keyframe_insert("lens", frame=frame)
+
+
+def rig_push_in(target_fn, off0, off1, t0, t1):
+    """Dolly-in (off1 closer) or pull-back (off1 farther). offs are (dx,dy,dz)
+    relative to the target; eased over [t0,t1]."""
+    def fn(t):
+        u = smooth((t - t0) / (t1 - t0))
+        tx, ty, tz = target_fn(t)
+        return (tx + lerp(off0[0], off1[0], u), ty + lerp(off0[1], off1[1], u),
+                tz + lerp(off0[2], off1[2], u))
+    return fn
+
+
+def rig_track(target_fn, lateral, height, trail=0.0):
+    """Tracking/truck: lateral parallel move alongside the subject."""
+    def fn(t):
+        tx, ty, tz = target_fn(t)
+        return (tx + lateral, ty - trail, tz + height)
+    return fn
+
+
+def rig_orbit_arc(target_fn, r0, r1, deg0, deg1, z0, z1, t0, t1):
+    """Arc/orbit around the subject (deg sweep; 360 = bullet-time)."""
+    def fn(t):
+        u = smooth((t - t0) / (t1 - t0))
+        ang = math.radians(lerp(deg0, deg1, u))
+        r = lerp(r0, r1, u)
+        tx, ty, tz = target_fn(t)
+        return (tx + r * math.sin(ang), ty + r * math.cos(ang), lerp(z0, z1, u))
+    return fn
+
+
+def rig_crane(base_x, base_y, z0, z1, t0, t1, drift=(0.0, 0.0)):
+    """Crane/jib: vertical (plus optional lateral drift) from a fixed base."""
+    def fn(t):
+        u = smooth((t - t0) / (t1 - t0))
+        return (base_x + drift[0] * u, base_y + drift[1] * u, lerp(z0, z1, u))
+    return fn
+
+
+def aim_sweep(a0, a1, t0, t1):
+    """Pan/tilt from a FIXED camera: aim moves a0 -> a1 (horizontal = pan,
+    vertical = tilt). For a whip pan use a short window (~0.2-0.3s)."""
+    def fn(t):
+        u = smooth((t - t0) / (t1 - t0))
+        return tuple(lerp(a0[d], a1[d], u) for d in range(3))
+    return fn
+
+
+def lens_ramp(mm0, mm1, t0, t1):
+    """Zoom: focal-length envelope for a static camera. Apply with key_lens."""
+    def fn(t):
+        return lerp(mm0, mm1, smooth((t - t0) / (t1 - t0)))
+    return fn
+
+
+def dolly_zoom(target_fn, off0, off1, mm0, t0, t1):
+    """Vertigo/zolly: dolly while counter-zooming so the subject stays the same
+    size (focal length scales with distance). Returns (pos_fn, lens_fn)."""
+    pos = rig_push_in(target_fn, off0, off1, t0, t1)
+    d0 = math.sqrt(sum(c * c for c in off0))
+
+    def lens_fn(t):
+        x, y, z = pos(t)
+        tx, ty, tz = target_fn(t)
+        d = math.dist((x, y, z), (tx, ty, tz))
+        return mm0 * d / d0
+    return pos, lens_fn
+
+
 def check_support(get_pos, supports, airborne, dur, fps=24, max_gap=0.35):
     """Deterministic air-walk gate (Falcon Dive scar: the model copies reference defects).
     get_pos(t) -> (x, y, z_feet). supports: [{'xmin','xmax','ymin','ymax','ztop'}, ...].

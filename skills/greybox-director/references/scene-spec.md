@@ -44,8 +44,17 @@ near-miss AT the camera / scale reveal. "All beats on time" with none of these =
 3. Give every ground-contact beat a named support surface with a real height. Then declare
    airborne windows. This feeds `check_support()` — the air-walk gate is deterministic.
 4. Reactions: write the displacement ("dashes 1.6m left, stays"), wire to a Ratchet.
-5. Camera: pick grammar per phase from: dive, trailing follow (+shake), side track above
-   the roofline/action line, lead, orbit segment, whip. Blend with `blend_rigs`. Rules:
+5. Camera: pick grammar per phase from the 12-move vocabulary in `blockout_lib`
+   (rig_push_in / rig_track / rig_orbit_arc / rig_crane / aim_sweep for pan-tilt-whip /
+   lens_ramp for zoom / dolly_zoom for vertigo / baked `shake` for handheld) plus the
+   proven composites: dive, trailing follow, lead, side track. Emotional lookup —
+   push-in: intimacy/tension · pull-back: scale/isolation reveal · pan/tilt: reveal,
+   anticipation · track: momentum · orbit: dimension, bullet-time at 360 · crane: grand
+   reveal · zoom: isolate · dolly-zoom: disorientation · whip: staccato transition ·
+   handheld: urgency · low angle: power, high: vulnerability, dutch: unease.
+   PROVEN transfers: trailing follow, swoops/dive, side track, orbit. Flat rear-follow
+   reads cheap. Lens moves (zoom/vertigo) are UNTESTED in motion reference — prototype
+   one cheap take first. Blend phases with `blend_rigs`. Rules:
    silhouette line — flanking structures sit BELOW the action line so the hero reads against
    sky; side rigs sit ABOVE the surface line looking slightly down or the subject floats.
 6. Populate the exit; collision-check the camera path against geometry on paper first.
