@@ -36,7 +36,7 @@ if re.match(r"https?://", src):
         subprocess.run(["yt-dlp", "-f", "bv*[height<=720]+ba/b[height<=720]",
                         "--download-sections", "*0-30", "--force-keyframes-at-cuts",
                         "--merge-output-format", "mp4", "-o", str(clip), src], check=True)
-else:
+elif Path(src).resolve() != clip.resolve():
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", src, "-t", "30",
                     "-c", "copy", str(clip)], check=True)
 
