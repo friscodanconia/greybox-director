@@ -25,6 +25,15 @@ Working example scripts are in `scripts/` (a 14s car-chase blockout, generation,
 - Both modes then follow the pipeline below (restyle frame 0 -> Seedance R2V -> QA -> master).
 - `check_support()` is a HARD gate: never render a blockout whose subject stands on air
   outside declared airborne windows.
+- **Multi-shot coverage** (proven 2026-07-25, 8-cut moto-jump recreation): multi-camera =
+  separate SHOTS over event windows (replays re-show a beat from a second camera; slow-mo =
+  render the window at 48fps, assemble at 24; bullet-time = orbit rig around the subject).
+  fal REJECTS reference videos under 2.0s — pad short windows, trim in the edit. Seedance
+  stretches short refs to the requested duration — restore pace with setpts/atempo. Cross-shot
+  world continuity: restyle every shot's start frame with the SAME approved world still AND an
+  approved neighboring-shot still as a third reference; single-anchor restyles drift props and
+  invent geometry. Within-shot decal/number drift still happens — helmets attract real-brand
+  marks; check frames for them.
 
 ## Requirements
 
