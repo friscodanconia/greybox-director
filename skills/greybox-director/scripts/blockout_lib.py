@@ -5,8 +5,11 @@ Import from a scene script run inside Blender:
     sys.path.insert(0, os.path.expanduser("~/.claude/skills/greybox-director/scripts"))
     from blockout_lib import *
 Proven on blockout-chase (car chase) and falcon-dive (rooftop parkour).
-Blender 5.x: no video encoder (render PNG seq -> ffmpeg), no Action.fcurves
-(bake everything into per-frame keyframes — these helpers do exactly that).
+Blender 5.x: no Action.fcurves (bake everything into per-frame keyframes — these
+helpers do exactly that). FFmpeg output exists but PNG seq -> ffmpeg stays safest.
+2026-07 upgrades: eevee clay lane (eevee_setup/clay_override/render_lane),
+stand_crowd() parametric spectator helper, enable_camera_rigs() for the bundled
+dolly/crane/orbit rigs.
 """
 import math
 
@@ -239,3 +242,105 @@ def render(scene, out_dir):
     bpy.ops.render.render(write_still=True)
     scene.render.filepath = str(out / "seq" / "f_")
     bpy.ops.render.render(animation=True)
+
+
+# ---------------------------------------------------------------------------
+# 2026-07 tooling upgrades (research sweep: EEVEE clay lane, camera rigs, crowds)
+# ---------------------------------------------------------------------------
+
+def eevee_setup(sc, hdri_path=None, hdri_strength=0.25, samples=16,
+                transparent_bg=True):
+    """Switch the scene to the EEVEE clay lane: neutral lit look that gives the
+    video model real depth/occlusion cues instead of flat Workbench shading.
+    Headless-safe on macOS (Metal). hdri_path: a low-res (1k) night HDRI from the
+    Poly Haven API (CC0) — used for LIGHTING only by default (transparent_bg=True
+    keeps the backdrop plain so the reference isn't contaminated by an unrelated
+    photographic sky). Returns the scene."""
+    sc.render.engine = "BLENDER_EEVEE"  # 5.x id (was BLENDER_EEVEE_NEXT in 4.2-4.x)
+    sc.render.film_transparent = transparent_bg
+    try:
+        sc.world = sc.world or bpy.data.worlds.new("World")
+        sc.world.use_nodes = True
+        nt = sc.world.node_tree
+        bg = nt.nodes.get("Background")
+        if hdri_path:
+            env = nt.nodes.new("ShaderNodeTexEnvironment")
+            env.image = bpy.data.images.load(hdri_path)
+            nt.links.new(env.outputs["Color"], bg.inputs["Color"])
+        bg.inputs["Strength"].default_value = hdri_strength
+    except Exception as e:
+        print(f"eevee_setup: HDRI skipped ({e})")
+    # soft key light so boxes get form shadows even without an HDRI
+    key_data = bpy.data.lights.new("Key", type="SUN")
+    key_data.energy = 2.5
+    key_obj = bpy.data.objects.new("Key", key_data)
+    key_obj.rotation_euler = (math.radians(50), 0, math.radians(30))
+    sc.collection.objects.link(key_obj)
+    return sc
+
+
+def clay_override(sc, color=(0.7, 0.7, 0.75, 1.0)):
+    """Neutral clay material on every mesh — the 'camera-clean' pass for the
+    split-reference protocol (geometry + camera readable, no color clutter).
+    Pair with the Workbench color pass as the 'motion/roles' reference."""
+    mat = bpy.data.materials.get("Clay") or bpy.data.materials.new("Clay")
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = color
+    bsdf.inputs["Roughness"].default_value = 0.8
+    for o in sc.objects:
+        if o.type == "MESH":
+            o.data.materials.clear()
+            o.data.materials.append(mat)
+
+
+def emissive(obj, strength=6.0):
+    """Make a box glow (floodlight lamps, screens) in the EEVEE lane."""
+    mat = bpy.data.materials.new(f"Emit_{obj.name}")
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Emission Color"].default_value = (*obj.color[:3], 1.0)
+    bsdf.inputs["Emission Strength"].default_value = strength
+    obj.data.materials.append(mat)
+
+
+def render_lane(sc, out_dir, name):
+    """Render the current scene state to <out_dir>/<name>/{frame0,seq} (PNG)."""
+    from pathlib import Path as P
+    out = P(out_dir) / name
+    render(sc, out)
+
+
+def enable_camera_rigs():
+    """Enable the Add Camera Rigs extension headlessly, then create rigs via
+    bpy.ops.object.armature_add_camera_rigs_*(...) and drive their bones
+    procedurally. Returns True if available. NOTE: not bundled in Blender 5.1 —
+    install once from the extensions platform (GUI: Edit > Preferences > Get
+    Extensions, or `blender --background --python-expr
+    "import bpy; bpy.ops.extensions.package_install(pkg_id='add_camera_rigs')"`)."""
+    try:
+        bpy.ops.preferences.addon_enable(module="add_camera_rigs")
+        return True
+    except Exception as e:
+        print(f"enable_camera_rigs: {e}")
+        return False
+
+
+def stand_crowd(prefix, tiers, per_row, size, color, rng_seed=7, jitter=0.5):
+    """Parametric spectator block: rows of seated boxes on tier tops.
+    tiers: [(y, tier_top_z), ...]. Returns (crowd, ratchet) — animate with:
+        up = ratchet.progress(i, t, 0.5) * 0.45
+        sway = 0.06 * sin(2.2*t + c['ph'])
+        key(c, f, loc=(c.location.x, c.location.y, c['base_z'] + up + sway))
+    Replaces the hand-rolled crowd loops in older scene scripts."""
+    rng = __import__("random").Random(rng_seed)
+    crowd = []
+    for ti, (ty, tz) in enumerate(tiers):
+        for k in range(per_row):
+            x = -4.5 + k * 2.2 + rng.uniform(-jitter, jitter)
+            c = box(f"{prefix}{ti}_{k}", size,
+                    (x, ty + rng.uniform(-0.6, 0.6), tz + size[2] / 2), color)
+            c["base_z"] = tz + size[2] / 2
+            c["ph"] = rng.uniform(0, 6.28)
+            crowd.append(c)
+    return crowd, Ratchet(len(crowd))
