@@ -121,7 +121,10 @@ edits for revisions. Community-proven 2.0 techniques to reuse (JP Blender-MCP sc
 sweep 2026-07-26): still-frame references from beginning/middle/end of the blockout
 alongside the video; a multi-panel depth storyboard as an ordered spatial keyframe
 reference; reference-type comparisons confirm v2v references beat text prompts outright —
-keep directing with blockouts. (X search for 2.0 tips is ~95% prompt-dumps/platform ads —
+keep directing with blockouts. **Beat-anchor stills — PROVEN 2026-07-26 (arena-flip A/B):**
+2-3 blockout frames as extra image refs at critical beats, prompt-declared as must-hit
+keyframes, steered the apex composition (stands-filled backdrop) at zero extra generation
+cost. Adopt as default on every R2V call. (X search for 2.0 tips is ~95% prompt-dumps/platform ads —
 low signal.)
 
 ## 6. QA gates (the agent is deaf and blind)

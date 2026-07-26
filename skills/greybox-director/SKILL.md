@@ -79,6 +79,11 @@ shot spec -> scripted Blender blockout -> greybox clip + frame0
   photoreal, EXACT same camera and placement" + role mapping + anti-diptych clause + no real
   brands/likenesses. For look-only revisions later, use REGION edits on a good take instead
   of re-generating the shot.
+- **Beat-anchor stills (proven 2026-07-26, arena-flip A/B):** add 2-3 blockout frames as
+  extra image refs (@Image2/@Image3) at the shot's critical beats (apex, touchdown), with
+  the prompt declaring each a keyframe the shot MUST pass through (and what the backdrop
+  should contain). Zero extra generation cost; measurably steers composition at those
+  beats (fixed an empty-sky apex). Script: `gen_video_stills.py` in greybox-reel-rebuild.
 - Seedance: fal `bytedance/seedance-2.0/reference-to-video` (+`/fast`), `image_urls` +
   `video_urls`, `bitrate_mode: "high"`, `generate_audio: true`.
 
