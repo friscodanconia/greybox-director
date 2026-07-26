@@ -33,9 +33,17 @@ KEY = os.environ["GEMINI_API_KEY"]
 clip = out_dir / "reference.mp4"
 if re.match(r"https?://", src):
     if not clip.exists():
-        subprocess.run(["yt-dlp", "-f", "bv*[height<=720]+ba/b[height<=720]",
-                        "--download-sections", "*0-30", "--force-keyframes-at-cuts",
-                        "--merge-output-format", "mp4", "-o", str(clip), src], check=True)
+        # Preferred selector fails on dash-only sites (e.g. Instagram), where
+        # separate bv+ba formats don't exist — fall back to plain `best`.
+        for fmt in ("bv*[height<=720]+ba/b[height<=720]", "best"):
+            r = subprocess.run(
+                ["yt-dlp", "-f", fmt,
+                 "--download-sections", "*0-30", "--force-keyframes-at-cuts",
+                 "--merge-output-format", "mp4", "-o", str(clip), src])
+            if r.returncode == 0 and clip.exists():
+                break
+        else:
+            raise SystemExit(f"yt-dlp failed for {src}")
 elif Path(src).resolve() != clip.resolve():
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", src, "-t", "30",
                     "-c", "copy", str(clip)], check=True)
