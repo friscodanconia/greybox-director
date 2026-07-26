@@ -112,6 +112,16 @@ they don't LOCK — and structural conditioners (depth/pose/VACE) transfer struc
 semantics. The box→subject semantic mapping is the core magic; only Seedance-class reference
 models do it.
 
+**Seedance 2.5 (rolling out since 2026-07-21, Volcengine/BytePlus + Dreamina/CapCut; fal
+pricing TBD):** 30s single-shot, up to 50 reference inputs, native 3D-blockout input,
+region-level re-draw editing, 4K. When it lands on fal: re-run the split-reference protocol
+(the 15.1s combined-input cap is a 2.0 constraint), use region edits for revisions, and
+re-baseline finals at 4K (2.0 on fal already lists 4K token pricing). Community-proven
+techniques to reuse (JP Blender-MCP scene, X sweep 2026-07-26): still-frame references from
+beginning/middle/end of the blockout alongside the video; a multi-panel depth storyboard as
+an ordered spatial keyframe reference; reference-type comparisons confirm v2v references beat
+text prompts outright — keep directing with blockouts.
+
 ## 6. QA gates (the agent is deaf and blind)
 
 - **Judge on actual video input** (Gemini Files API + inline mp4) — frame strips are
