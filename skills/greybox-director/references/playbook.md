@@ -112,15 +112,17 @@ they don't LOCK — and structural conditioners (depth/pose/VACE) transfer struc
 semantics. The box→subject semantic mapping is the core magic; only Seedance-class reference
 models do it.
 
-**Seedance 2.5 (rolling out since 2026-07-21, Volcengine/BytePlus + Dreamina/CapCut; fal
-pricing TBD):** 30s single-shot, up to 50 reference inputs, native 3D-blockout input,
-region-level re-draw editing, 4K. When it lands on fal: re-run the split-reference protocol
-(the 15.1s combined-input cap is a 2.0 constraint), use region edits for revisions, and
-re-baseline finals at 4K (2.0 on fal already lists 4K token pricing). Community-proven
-techniques to reuse (JP Blender-MCP scene, X sweep 2026-07-26): still-frame references from
-beginning/middle/end of the blockout alongside the video; a multi-panel depth storyboard as
-an ordered spatial keyframe reference; reference-type comparisons confirm v2v references beat
-text prompts outright — keep directing with blockouts.
+**Seedance 2.5 (staged enterprise rollout since 2026-07-21; NOT on fal as of 2026-07-26,
+pricing TBD and expected to carry a premium):** announced specs are 30s single-shot, 50
+reference inputs, native blockout input, region editing, 4K. **Seedance 2.0 remains the
+workhorse — don't plan around 2.5.** When/if it becomes price-competitive on fal: re-run the
+split-reference protocol (the 15.1s combined-input cap is a 2.0 constraint), use region
+edits for revisions. Community-proven 2.0 techniques to reuse (JP Blender-MCP scene, X
+sweep 2026-07-26): still-frame references from beginning/middle/end of the blockout
+alongside the video; a multi-panel depth storyboard as an ordered spatial keyframe
+reference; reference-type comparisons confirm v2v references beat text prompts outright —
+keep directing with blockouts. (X search for 2.0 tips is ~95% prompt-dumps/platform ads —
+low signal.)
 
 ## 6. QA gates (the agent is deaf and blind)
 
